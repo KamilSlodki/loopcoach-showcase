@@ -1,0 +1,37 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python (el unico codigo del repo es samples/generate_synthetic.py)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets (no deberia haber NINGUNO en este repo)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+
+# Datos: este repo solo admite datos sinteticos generados por samples/
+*.jsonl
+*.sqlite
+*.db
+*.dump
+data/
+
+# Asset working files (publicar solo la version final)
+assets/screenshots/*.xcf
+assets/screenshots/*.psd
+assets/diagrams/*.drawio.bkp

@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph canales["Canales"]
+        tg["Adaptador Telegram<br/>webhook o polling"]
+        pol["Adaptador Polar<br/>cliente + normalizador + ingesta"]
+    end
+
+    subgraph interpretar["INTERPRETAR  ·  lenguaje a estructura"]
+        stt["STT local<br/>el audio no sale de la máquina"]
+        parser["Parser determinista<br/>comidas, peso, entrenos, fuerza"]
+        rescate["Rescate y reescritura LLM<br/>solo nombra; vuelve a pasar por el parser"]
+        vision["Visión<br/>nombra alimentos, sin campos de energía ni masa"]
+        pend["Confirmaciones pendientes<br/>la propuesta espera un sí"]
+    end
+
+    subgraph calcular["CALCULAR  ·  código determinista"]
+        nutri["Motor de nutrición<br/>tabla versionada, fuente y confianza por ítem"]
+        metricas["Motor de métricas<br/>snapshot diario y semanal, gasto orientativo"]
+        objetivos["Objetivos declarados<br/>historial inmutable, uno vigente"]
+    end
+
+    subgraph ledger["LEDGER  ·  PostgreSQL"]
+        raw[("Eventos crudos<br/>único por proveedor + id externo")]
+        hechos[("Comidas, pesajes, entrenos, datos Polar<br/>corregir = revisión nueva")]
+        salida[("Mensajes enviados")]
+    end
+
+    subgraph explicar["EXPLICAR  ·  datos ya calculados a texto"]
+        informes["Informes deterministas<br/>matinal, diario, semanal"]
+        graficas["Gráficas PNG<br/>renderizadas en servidor"]
+        coach["Coach conversacional<br/>expediente de solo lectura + una llamada LLM"]
+        guard["Verificador de cifras y de lenguaje<br/>código, no modelo"]
+    end
+
+    jobs["Jobs programados<br/>intake matinal, cierre diario, semanal, copia"]
+    superv["Supervisor y avisos<br/>watchdog, chequeo del entorno, alerta al usuario"]
+
+    tg --> raw
+    pol --> raw
+    tg --> stt --> parser
+    tg --> vision --> pend
+    tg --> parser
+    parser -- "no reconocido" --> rescate --> parser
+    rescate --> pend
+    pend -- "sí" --> parser
+    parser --> nutri --> hechos
+    pol --> hechos
+    hechos --> metricas
+    objetivos --> metricas
+    metricas --> informes
+    metricas --> graficas
+    metricas --> coach --> guard
+    informes --> salida
+    guard --> salida
+    graficas --> salida
+    jobs --> metricas
+    jobs --> pol
+    superv -.-> jobs
+    superv -.-> tg

@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant T as Telegram
+    participant I as Intake
+    participant L as Ledger (PostgreSQL)
+    participant P as Parser determinista
+    participant M as LLM / visión / STT
+    participant N as Motor de nutrición
+    participant J as Cierre diario (job)
+    participant R as Informe
+
+    U->>T: mensaje (texto, voz o foto)
+    T->>I: update
+    I->>L: registra el evento crudo (único por proveedor + id)
+    alt el update ya existía
+        L-->>I: duplicado
+        I-->>T: sin efecto (el replay no duplica)
+    else evento nuevo
+        opt voz
+            I->>M: transcripción local
+            M-->>I: texto + confianza
+            Note over I: bajo el umbral no se apunta nada:<br/>se propone la frase y espera un sí
+        end
+        opt foto
+            I->>M: nombra lo que ve (sin cifras)
+            M-->>I: lista de alimentos
+            Note over I: la propuesta queda pendiente de un sí
+        end
+        I->>P: texto
+        alt el parser lo reconoce
+            P->>N: alimentos + cantidades declaradas
+        else no lo reconoce
+            P->>M: canonicaliza el lenguaje
+            M-->>P: estructura sin cifras nuevas
+            P->>N: se vuelve a pasar por el parser
+        end
+        N->>L: comida con fuente, confianza e intervalo por ítem
+        I-->>T: confirmación breve
+    end
+    J->>L: agrega el día (no relee el chat)
+    J->>R: snapshot diario
+    R-->>T: informe y gráfica, cifra a cifra desde el snapshot

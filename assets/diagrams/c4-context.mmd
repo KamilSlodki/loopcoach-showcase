@@ -1,0 +1,17 @@
+flowchart TB
+    persona(["Usuario único<br/>(el autor)"])
+    pulsera["Polar Loop<br/>pulsera de actividad"]
+    flow["Polar Flow + AccessLink<br/>API oficial, OAuth2"]
+    telegram["Telegram Bot API<br/>texto, voz, foto, botones"]
+    sistema["LOOPCOACH<br/>ledger personal + motores deterministas<br/>+ LLM acotado a interpretar y explicar"]
+    llm["Proveedor LLM y de visión<br/>tras un adaptador intercambiable"]
+    bases["Bases nutricionales públicas<br/>con procedencia"]
+
+    persona -- "lleva puesta" --> pulsera
+    pulsera -- "sincroniza" --> flow
+    persona -- "registra comidas, peso y entrenos;<br/>pregunta al coach" --> telegram
+    telegram -- "updates idempotentes" --> sistema
+    flow -- "pull diario programado" --> sistema
+    sistema -- "confirmaciones, informes y gráficas PNG" --> telegram
+    sistema -- "solo lenguaje: texto a estructura,<br/>datos ya calculados a texto" --> llm
+    sistema -- "consulta por código de barras" --> bases

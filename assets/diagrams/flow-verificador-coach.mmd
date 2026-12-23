@@ -1,0 +1,17 @@
+flowchart TD
+    q["Mensaje del usuario"] --> r{"¿Empieza como<br/>una pregunta al coach?"}
+    r -- "no" --> reg["Sigue el flujo de registro<br/>(perder una respuesta es barato;<br/>perder un registro no)"]
+    r -- "sí" --> s{"¿Tema de un<br/>profesional sanitario?"}
+    s -- "sí" --> fijo["Texto fijo de derivación<br/>SIN llamar al LLM"]
+    s -- "no" --> exp["El código arma el expediente<br/>solo lectura, cifras ya calculadas,<br/>cada una con su unidad"]
+    exp --> llm["Una llamada al LLM<br/>sin herramientas, sin SQL, sin credenciales"]
+    llm --> v{"Verificador en código"}
+    v -- "cifra con unidad que no está<br/>en el expediente con esa unidad" --> x
+    v -- "cifra suelta que no está<br/>en el expediente" --> x
+    v -- "fecha u hora que no es<br/>del expediente" --> x
+    v -- "cifra escrita con letra<br/>delante de una magnitud" --> x
+    v -- "lenguaje de diagnóstico" --> x
+    v -- "todo comprobado" --> ok["Se envía la respuesta"]
+    x["La respuesta ENTERA se descarta<br/>(no se parchea la cifra)"] --> n{"¿Quedan intentos?"}
+    n -- "sí: un reintento que dice<br/>por qué falló el anterior" --> llm
+    n -- "no" --> caida["Texto fijo:<br/>ahora no puedo contestar bien a eso<br/>+ consultas deterministas disponibles"]
